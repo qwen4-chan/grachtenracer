@@ -33,6 +33,10 @@ struct METextureInfo { // SIZE 0x1c
 class METextureCache { // SIZE 0x20
 public:
     METextureCache(); // 0x0046eb80
+    // 0x0046ed10, not decompiled yet. CGrachtenApp's start-up 0x00405030
+    // calls it on g_textureCache with two pointers; the header comment above
+    // says it reads a texture from a stream. name guessed
+    void FUN_0046ed10(void* p_unk0, void* p_unk1); // 0x0046ed10
 
     CString m_unk0x00; // 0x00
     CString m_unk0x04; // 0x04

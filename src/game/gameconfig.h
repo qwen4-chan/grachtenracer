@@ -30,6 +30,9 @@ public:
     void FUN_0047cb00(int p_unk); // 0x0047cb00, not decompiled yet
     bool Load(const char* p_path); // 0x00461e10, name guessed: the 3DST, AUST and PROP chunks
     void FUN_00462020(const char* p_path); // 0x00462020, not decompiled yet; CGrachtenApp passes "\GrachtenRacer.cfg"
+    // 0x004622d0, not decompiled yet. CGrachtenApp's start-up 0x00405030
+    // calls Load and, when it returns false, calls this on the same object.
+    void FUN_004622d0(); // 0x004622d0, name guessed
 
     MEDisplayConfig m_display; // 0x00, name guessed
     MEAudioConfig m_audio;     // 0x2c, name guessed

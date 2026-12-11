@@ -13,6 +13,46 @@
 #include "unknowns.h"
 #include "engine/meutil.h" // MEDebugPrint
 
+// ---------------------------------------------------------------------------
+// Findings for 0x00405030 (CGrachtenApp::InitInstance, 1794 bytes, the MFC
+// InitInstance-style entry). Kept here because the only prose that may live in
+// the repo is a comment in src/ or docs/COMPILER.md, and this analysis governs
+// this file. Two mechanism facts make the dependency closure tractable:
+//
+//   * tools/build/build.py links with /FORCE:UNRESOLVED, so a callee that is
+//     not defined yet does not break the build; it only costs reccmp pairing.
+//   * docs/COMPILER.md: a call to a function reccmp cannot name only pairs
+//     once the target carries a // FUNCTION: / // TEMPLATE: claim. So every
+//     callee of 0x00405030 needs a claim, but the body can be a stub.
+//
+// Dependency closure, bottom-up (addr | size | role | missing deps):
+//   0x40aec0 |  182 | vector<CAppEntry>::erase(first,last), out of line | none
+//   0x40c1b0 |  549 | high-score loader                                | none
+//   0x40d650 |  719 | profile-entry reader                              | none
+//   0x4622d0 |  263 | CGameConfig fallback when Load fails              | 0x472670
+//   0x472670 | 1948 | GetCPUFeature (csv says 355, disasm says 1948)    | 0x4b9510 ok
+//   0x469550 |  118 | path wrapper (GetModulePath->0x469730->0x4b929e)  | 0x4b929e
+//   0x472fc0 |  424 | CPU-vendor log                                    | 0x472670
+//   0x4723f0 |  230 | COM init                                          | 0x469550
+//   0x406f40 |  735 | cleanup, called by 0x00405030                     | 7 x 0x407xxx
+//   0x4073b0/830/690/760/940/bc0/c50 | 682/226/171/171/600/112/117 |
+//        the seven helpers only 0x406f40 calls.
+//
+// Library callees to call by name, no body needed: 0x4dddb4 AfxMessageBox,
+// 0x4d77cd, 0x4b929e, 0x4b942b, 0x4b85e5. 0x4b9510 (_stricmp) and 0x4bc673
+// already carry // LIBRARY: in src/library/msvc6.h.
+//
+// Already decompiled, reuse: 0x481570, 0x47e4e0, 0x4a1fd0, 0x4a24b0,
+// 0x472ed0, 0x472f40 (STUB), 0x40c580, 0x477c60/0x477c90/0x40ca20,
+// 0x466160/0x4660e0/0x465f70, 0x40da80/0x40dae0, 0x4072b0, 0x4060b0,
+// 0x401eb0, 0x402920, 0x405d00, 0x405cc0.
+//
+// Plan: claim the closure bottom-up with thin/best-effort bodies (STUB where a
+// body needs inline asm or is too deep), then spend the iteration budget on
+// 0x00405030 itself. 0x40aec0 is vector<CAppEntry>::erase kept out of line;
+// our /Ob2 build inlines it (COMPILER.md:106), so a holder forces it out.
+// ---------------------------------------------------------------------------
+
 // The 3D API in use; defined in engine/mecontrol.cpp. name guessed
 extern ME3DAPI* g_unk0x522e6c;
 // The MEMaterial default of 0x34; defined in engine/mematerial.cpp. name guessed
@@ -383,6 +423,14 @@ void CGrachtenApp::FUN_00406000(bool p_flag) // name guessed
 #pragma auto_inline(off) // a stub: the original's body is too big to inline
 // STUB: GRACHTEN 0x004060b0
 void CGrachtenApp::FUN_004060b0(int p_unk)
+{
+    // TODO
+}
+#pragma auto_inline(on)
+
+#pragma auto_inline(off) // a stub: the original's body is a jump table, too big to inline
+// STUB: GRACHTEN 0x00406f40
+void CGrachtenApp::FUN_00406f40(int p_id) // name guessed
 {
     // TODO
 }

@@ -179,6 +179,11 @@ public:
     bool FUN_00405f60(unsigned long p_value); // 0x00405f60, name guessed
     void FUN_00406000(bool p_flag); // 0x00406000, name guessed
     void FUN_004060b0(int p_unk); // 0x004060b0, not decompiled yet
+    // 0x00406f40, not decompiled yet. A jump-table dispatcher on m_unk0xc0
+    // (dec, cmp 0x1c, ja out; jmp [ecx*4 + 0x407220]); each arm pushes the
+    // argument and tails into one of 0x004072b0, 0x004073b0, 0x00407690,
+    // 0x00407760, 0x00407830, 0x00407940, 0x00407bc0 or 0x00407c50.
+    void FUN_00406f40(int p_id); // 0x00406f40, name guessed
     void FUN_004072b0(int p_id); // 0x004072b0, name guessed: the choice the menu hands over
     void FUN_00407ce0(); // 0x00407ce0, not decompiled yet, name guessed: reloads the track at 0xc4
     void DropWordList();       // not in the exe, name guessed
@@ -197,6 +202,14 @@ void FUN_00409fa0(const char* p_path, int p_unk, std::vector<CAppEntry>* p_list)
 // instead of a file name. Not decompiled yet; name guessed
 void FUN_0040c3e0(CAppFile* p_file, CAppRecord* p_list);
 void FUN_0041b560();
+// Called from CGrachtenApp's start-up function 0x00405030. Not decompiled
+// yet; the arguments come from the pushes at the call sites. name guessed
+void FUN_0040c1b0(void* p_unk0, void* p_unk1, CAppRecord* p_record);
+void FUN_0040d650(void* p_unk0, void* p_unk1, void* p_unk2);
+// 0x004723f0 initialises COM and 0x00472fc0 logs the CPU vendor; both are
+// free functions called from 0x00405030. Not decompiled yet; name guessed
+void FUN_004723f0();
+void FUN_00472fc0();
 
 // The std::vector<CString> destructor; ~vector<CAppEntry> and the entry
 // cleanup use it.
@@ -244,6 +257,12 @@ void FUN_0041b560();
 // CAppEntry's implicit assignment operator, used by fill and insert.
 // SYNTHETIC: GRACHTEN 0x0040a7b0
 // CAppEntry::operator=
+
+// vector<CAppEntry>::erase(first, last); the original keeps it out of line
+// while our /Ob2 build inlines it (COMPILER.md:106), so a holder in
+// grachtenapp.cpp forces the copy out and this claim pairs the call. name guessed
+// TEMPLATE: GRACHTEN 0x0040aec0
+// ?erase@?$vector@VCAppEntry@@V?$allocator@VCAppEntry@@@std@@@std@@QAEAAV01@PAV01@0@Z
 
 // std::vector<CString>::operator=, used by CAppEntry::operator=.
 // TEMPLATE: GRACHTEN 0x0040ac10
